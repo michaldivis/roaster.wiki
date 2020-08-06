@@ -1,17 +1,37 @@
-# How to use tutorial
+***NOTE that the library currently only supports APIs that return data in JSON format***
 
+## GET
 ```csharp
-using Roaster;
-using Roaster.Models;
+var client = new RoasterClient();
 
-var client = RoasterClient.Create(TimeSpan.FromSeconds(10));
+var result = await client.GetResultAsync<SomeObjectType>("https://www.myserver.com/someApi.php?");
+
+if (result.Status == Constants.ResultStatus.Success)
+{
+    //success
+    var win = result.Result;
+}
+else if (result.Status == Constants.ResultStatus.Unauthorized)
+{
+    //do something
+}
+else
+{
+    //do something
+}
+
+```
+
+## POST
+```csharp
+var client = new RoasterClient();
 
 var values = new Dictionary<string, string>
 {
-    { "hash", "testHash"},
+    { "something", "someValue" }
 };
 
-var result = await client.GetPostResultAsync<SomeObjectType>("https://www.myserver.com/api.php?", values );
+var result = await client.PostResultAsync<SomeObjectType>("https://www.myserver.com/someApi.php?", values);
 
 if (result.Status == Constants.ResultStatus.Success)
 {
