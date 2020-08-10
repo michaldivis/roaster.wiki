@@ -9,7 +9,7 @@ var result = await client.GetResultAsync<SomeObjectType>("https://www.myserver.c
 if (result.Status == Constants.ResultStatus.Success)
 {
     //success
-    var win = result.Result;
+    var win = result.Data;
 }
 else if (result.Status == Constants.ResultStatus.Unauthorized)
 {
@@ -36,7 +36,7 @@ var result = await client.PostResultAsync<SomeObjectType>("https://www.myserver.
 if (result.Status == Constants.ResultStatus.Success)
 {
     //success
-    var win = result.Result;
+    var win = result.Data;
 }
 else if (result.Status == Constants.ResultStatus.Unauthorized)
 {
@@ -49,3 +49,29 @@ else
 
 ```
 
+## Custom error handling
+Just make a new class that inherits from the `RoasterClient` and override the `ProcessError<T>` method.
+```csharp
+public class CustomizedRoasterClient : RoasterClient
+{
+    protected override async Task<RoasterResult<T>> ProcessError<T>(HttpResponseMessage response, string responseText, Exception ex)
+    {
+        if (response?.StatusCode == System.Net.HttpStatusCode.BadGateway)
+        {
+            return new RoasterResult<T>
+            {
+                Exception = ex,
+                Message = "Custom error message 1",
+                Status = ResultStatus.Failure
+            };
+        }
+
+        return new RoasterResult<T>
+        {
+            Exception = ex,
+            Message = "Custom error message 2",
+            Status = ResultStatus.Failure
+        };
+    }
+}
+```
